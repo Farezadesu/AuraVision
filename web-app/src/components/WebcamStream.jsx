@@ -71,7 +71,7 @@ export default function WebcamStream({
       
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        videoRef.current.play();
+        videoRef.current.play().catch(e => console.error("Error playing video:", e));
         setHasCamera(true);
       }
     } catch (err) {
@@ -252,14 +252,15 @@ export default function WebcamStream({
       </div>
 
       <div className="camera-wrapper">
-        {hasCamera ? (
+        <video 
+          ref={videoRef} 
+          className="webcam-video" 
+          playsInline 
+          muted 
+          style={{ display: hasCamera ? 'block' : 'none' }}
+        />
+        {hasCamera && (
           <>
-            <video 
-              ref={videoRef} 
-              className="webcam-video" 
-              playsInline 
-              muted 
-            />
             <canvas 
               ref={canvasRef} 
               className="overlay-canvas" 
@@ -271,7 +272,8 @@ export default function WebcamStream({
               primaryEmotion={currentEmotion} 
             />
           </>
-        ) : (
+        )}
+        {!hasCamera && (
           <div className="camera-placeholder">
             <Camera style={{ color: 'var(--accent-honey)' }} />
             <h3>Lighting the Lantern...</h3>
